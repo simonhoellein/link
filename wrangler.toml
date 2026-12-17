@@ -1,5 +1,7 @@
 name = "link-shoellein-de"
 compatibility_date = "2026-01-27"
+# Resolve fetch() targets like a public client, so status.shoellein.de reaches Uptime Kuma instead of Cloudflare's internal same-zone routing
+compatibility_flags = ["global_fetch_strictly_public"]
 main = "worker/index.js"
 
 [assets]

@@ -46,8 +46,13 @@ async function status(request, ctx) {
   try {
     const upstream = await fetch(STATUS_SOURCE, {
       headers: { accept: "application/json" },
+      // A redirect means a Cloudflare rule answered instead of Uptime Kuma; report it rather than parsing HTML
+      redirect: "manual",
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
+    if (upstream.status >= 300 && upstream.status < 400) {
+      throw new Error(`upstream redirected with ${upstream.status} to ${upstream.headers.get("location")}`);
+    }
     if (!upstream.ok) throw new Error(`upstream responded with ${upstream.status}`);
     const response = json(summarize(await upstream.json()), 200, `public, max-age=${CACHE_SECONDS}`);
     if (cache) {
