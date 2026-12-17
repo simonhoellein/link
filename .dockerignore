@@ -31,3 +31,6 @@ VERSION.md
 .wrangler
 node_modules
 **/.DS_Store
+
+# Original camera photos (contain GPS metadata)
+images/IMG_*

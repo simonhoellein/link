@@ -3,3 +3,6 @@
 .devcontainer
 .wrangler/
 node_modules/
+
+# Original camera photos (contain GPS metadata); only the generated avatar-* files are published
+images/IMG_*

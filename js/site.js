@@ -174,18 +174,19 @@
     return { state: "is-ok", text: `all ${total} systems up` };
   }
 
+  // The pill is visible from the start and only changes its text, so loading the status does not shift the layout
+  const statusPill = $("#status-pill");
   fetchStatus().then((data) => {
     const { state, text } = describeStatus(data);
-    const pill = $("#status-pill");
-    pill.classList.add(state);
+    statusPill.classList.replace("is-pending", state);
     $("#status-text").textContent = text;
-    pill.hidden = false;
     const meta = $("#status-meta");
     meta.classList.add(state);
     meta.textContent = `${data.up}/${data.total} up`;
     meta.hidden = false;
   }).catch(() => {
-    // Without the worker (local preview, Docker) the page simply hides the live status.
+    // Without the worker (local preview, Docker) the pill stays a plain link to the status page
+    $("#status-text").textContent = "status page";
   });
 
   /* Latest Inlay release from GitHub

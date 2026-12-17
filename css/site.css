@@ -1,24 +1,42 @@
 /*
 * link.shoellein.de
-* Replaces LittleLink's style.css and brands.css on the index page; reset.css is still used.
+* Replaces LittleLink's style.css, brands.css and reset.css on the index and privacy pages.
 * Tokens: primitives -> semantic -> component. Colours switch with light-dark().
 */
 
+/* Reset (from LittleLink's reset.css, inlined to save a render-blocking request)
+–––––––––––––––––––––––––––––––––––––––––––––––––– */
+*,
+*::before,
+*::after { box-sizing:border-box; }
+
+body, h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin:0; }
+
+ul,
+ol { margin:0; padding:0; list-style:none; }
+
+html:focus-within { scroll-behavior:smooth; }
+
+body { text-rendering:optimizeSpeed; }
+
+img,
+picture { display:block; max-width:100%; }
+
+input,
+button,
+textarea,
+select { font:inherit; }
+
+:focus:not(:focus-visible) { outline:none; }
+
+a { -webkit-touch-callout:none; }
+
 /* Fonts (SIL Open Font License, see fonts/LICENSE-*.txt)
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
-@font-face { font-family:"Space Grotesk"; font-style:normal; font-weight:500; font-display:swap; src:url("../fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family:"Space Grotesk"; font-style:normal; font-weight:700; font-display:swap; src:url("../fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
 @font-face { font-family:"Inter"; font-style:normal; font-weight:400; font-display:swap; src:url("../fonts/inter-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family:"Inter"; font-style:normal; font-weight:500; font-display:swap; src:url("../fonts/inter-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family:"Inter"; font-style:normal; font-weight:600; font-display:swap; src:url("../fonts/inter-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family:"IBM Plex Mono"; font-style:normal; font-weight:400; font-display:swap; src:url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family:"IBM Plex Mono"; font-style:normal; font-weight:600; font-display:swap; src:url("../fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); }
-
-@property --ring-angle {
-  syntax:"<angle>";
-  inherits:false;
-  initial-value:0deg;
-}
 
 /* Tokens
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
@@ -273,7 +291,8 @@ kbd {
   padding:calc(var(--space-10) * 2) var(--space-5) var(--space-4);
 }
 
-.page > * {
+/* The hero is not faded in: Chrome ignores invisible content for LCP, so it would wait for the animation */
+.page > :not(.hero) {
   animation:rise 0.7s var(--ease-out) both;
 }
 
@@ -304,12 +323,23 @@ kbd {
   padding:4px;
   border:0;
   border-radius:50%;
-  background:conic-gradient(from var(--ring-angle),var(--amber-300),var(--orange-500),var(--violet-500),var(--cyan-300),var(--amber-300));
+  isolation:isolate;
+  background:none;
   box-shadow:var(--shadow-lg);
   cursor:pointer;
-  animation:ring-spin 8s linear infinite;
   transition:transform var(--duration-slow) var(--ease-spring);
   -webkit-tap-highlight-color:transparent;
+}
+
+/* The ring rotates as its own layer, so the animation runs on the compositor */
+.avatar::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:50%;
+  background:conic-gradient(var(--amber-300),var(--orange-500),var(--violet-500),var(--cyan-300),var(--amber-300));
+  animation:ring-spin 8s linear infinite;
 }
 
 .avatar img {
@@ -321,9 +351,9 @@ kbd {
 }
 
 .avatar:active { transform:scale(0.94); }
-.avatar.is-rolling { animation:ring-spin 8s linear infinite,barrel-roll 0.9s var(--ease-out); }
+.avatar.is-rolling { animation:barrel-roll 0.9s var(--ease-out); }
 
-@keyframes ring-spin { to { --ring-angle:360deg; } }
+@keyframes ring-spin { to { rotate:1turn; } }
 @keyframes barrel-roll { to { rotate:1turn; } }
 
 .name {
@@ -343,7 +373,7 @@ kbd {
   font-size:0.95rem;
 }
 
-.typed-prompt { color:var(--color-accent); font-weight:600; }
+.typed-prompt { color:var(--color-accent); }
 
 .caret {
   display:inline-block;
@@ -374,24 +404,34 @@ kbd {
   transition:border-color var(--duration-fast) ease-in-out,color var(--duration-fast) ease-in-out;
 }
 
-.status-pill[hidden] { display:none; }
 
 .status-dot {
   --dot:var(--color-ok);
+  position:relative;
   width:0.5rem;
   height:0.5rem;
   border-radius:50%;
   background:var(--dot);
-  box-shadow:0 0 0 0 var(--dot);
+}
+
+/* Pulse ring animates only scale and opacity, so it stays on the compositor */
+.status-dot::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:var(--dot);
   animation:status-pulse 2.2s ease-out infinite;
 }
 
 .is-down .status-dot { --dot:var(--color-down); }
 .is-maintenance .status-dot { --dot:var(--color-maintenance); }
+.is-pending .status-dot { --dot:var(--color-text-subtle); }
+.is-pending .status-dot::after { animation:none; opacity:0; }
 
 @keyframes status-pulse {
-  0% { box-shadow:0 0 0 0 color-mix(in srgb,var(--dot) 60%,transparent); }
-  70%,100% { box-shadow:0 0 0 0.45rem transparent; }
+  0% { opacity:0.6; scale:1; }
+  70%,100% { opacity:0; scale:2.8; }
 }
 
 /* Socials
@@ -679,7 +719,7 @@ kbd {
   font-size:0.7rem;
 }
 
-.badge--new { background:var(--amber-400); color:#1a1206; font-weight:600; }
+.badge--new { background:var(--amber-400); color:#1a1206; }
 .badge[hidden] { display:none; }
 
 @keyframes disc-spin { to { rotate:1turn; } }
@@ -985,12 +1025,15 @@ kbd {
 /* Reduced motion
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
 @media (prefers-reduced-motion:reduce) {
+  html:focus-within { scroll-behavior:auto; }
+
   *,
   *::before,
   *::after {
     animation-duration:0.01ms !important;
     animation-iteration-count:1 !important;
     transition-duration:0.01ms !important;
+    scroll-behavior:auto !important;
   }
 
   .caret,
