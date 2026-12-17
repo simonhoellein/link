@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <title>Simon Höllein | Links</title>
-    <link rel="icon" type="image/jpeg" href="images/avatar.jpg">
+    <link rel="icon" type="image/jpeg" href="images/avatar-112.jpg">
     <meta name="description" content="Simon Höllein, DevOps engineer and self-hoster from Regensburg. Links to my profiles, projects like Inlay and Grok Debugger, and ways to contact me.">
     <link rel="canonical" href="https://link.shoellein.de">
     <meta name="author" content="Simon Höllein">
@@ -27,8 +27,8 @@
     <link rel="preload" href="fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-    <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/site.css">
     <script src="js/site.js" defer></script>
   </head>
@@ -55,14 +55,17 @@
 
       <header class="hero">
         <button class="avatar" id="avatar" type="button" aria-label="Say hi to Simon">
-          <img src="images/avatar.jpg" srcset="images/avatar@2x.jpg 2x" alt="" width="112" height="112" fetchpriority="high">
+          <picture>
+            <source type="image/avif" srcset="images/avatar-112.avif 112w, images/avatar-224.avif 224w, images/avatar-336.avif 336w" sizes="112px">
+            <img src="images/avatar-224.jpg" srcset="images/avatar-112.jpg 112w, images/avatar-224.jpg 224w, images/avatar-336.jpg 336w" sizes="112px" alt="" width="112" height="112" fetchpriority="high">
+          </picture>
         </button>
         <h1 class="name">Simon Höllein</h1>
         <p class="tagline">
           <span class="visually-hidden">DevOps engineer at Intershop, self-hoster and based in Regensburg.</span>
           <span class="typed" aria-hidden="true"><span class="typed-prompt">$</span> <span id="typed">DevOps engineer @ Intershop</span><span class="caret"></span></span>
         </p>
-        <a class="status-pill" id="status-pill" href="https://status.shoellein.de" target="_blank" rel="noopener" hidden>
+        <a class="status-pill is-pending" id="status-pill" href="https://status.shoellein.de" target="_blank" rel="noopener">
           <span class="status-dot" aria-hidden="true"></span><span id="status-text">checking systems</span>
         </a>
       </header>
