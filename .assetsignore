@@ -22,3 +22,6 @@ VERSION.md
 node_modules
 **/.DS_Store
 worker
+
+# Original camera photos (contain GPS metadata); only the generated avatar-* files are published
+images/IMG_*
