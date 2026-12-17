@@ -13,3 +13,6 @@ invocation_logs = true
 
 [observability.traces]
 enabled = true
+
+# Required by `wrangler preview` for PR staging deployments; previews use the top-level settings
+[previews]
