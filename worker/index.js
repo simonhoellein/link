@@ -22,30 +22,50 @@ export function summarize(data) {
   return { up, down, maintenance, total: up + down + maintenance };
 }
 
-function json(body, status) {
+const CACHE_SECONDS = 60;
+const UPSTREAM_TIMEOUT_MS = 8000;
+
+function json(body, status, cacheControl) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "public, max-age=60",
+      "cache-control": cacheControl,
     },
   });
 }
 
-async function status() {
+// The small summary is cached with the Cache API instead of caching the large upstream body
+async function status(request, ctx) {
+  const cache = request.method === "GET" ? globalThis.caches?.default : undefined;
+  // Always cache under the same URL, so query strings cannot bypass the cache and hit the status server
+  const cacheRequest = new Request(new URL("/api/status", request.url));
+  const cached = await cache?.match(cacheRequest).catch(() => undefined);
+  if (cached) return cached;
+
   try {
-    const response = await fetch(STATUS_SOURCE, { cf: { cacheTtl: 60, cacheEverything: true } });
-    if (!response.ok) throw new Error(`upstream ${response.status}`);
-    return json(summarize(await response.json()), 200);
-  } catch {
-    return json({ error: "unavailable" }, 502);
+    const upstream = await fetch(STATUS_SOURCE, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+    if (!upstream.ok) throw new Error(`upstream responded with ${upstream.status}`);
+    const response = json(summarize(await upstream.json()), 200, `public, max-age=${CACHE_SECONDS}`);
+    if (cache) {
+      const stored = cache.put(cacheRequest, response.clone()).catch((error) => console.error("status cache put failed", error));
+      if (ctx) ctx.waitUntil(stored);
+      else await stored;
+    }
+    return response;
+  } catch (error) {
+    console.error("status fetch failed", error);
+    return json({ error: "unavailable" }, 502, "no-store");
   }
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
-    if (pathname === "/api/status") return status();
+    if (pathname === "/api/status") return status(request, ctx);
     return env.ASSETS.fetch(request);
   },
 };
