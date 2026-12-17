@@ -5,6 +5,7 @@
 .github
 .gitignore
 .pre-commit-config.yaml
+.talismanrc
 docker
 .do
 wrangler.toml
@@ -20,3 +21,4 @@ VERSION.md
 .wrangler
 node_modules
 **/.DS_Store
+worker

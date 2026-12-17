@@ -1,5 +1,7 @@
 ![Logo](https://cdn.cottle.cloud/GitHub/LittleLink/littlelink.gif)
 
+> **This fork powers [link.shoellein.de](https://link.shoellein.de).** The index and privacy pages use their own design in `css/site.css` and `js/site.js` instead of LittleLink's `style.css` and `brands.css`, which stay untouched so upstream updates still merge. `worker/index.js` runs on Cloudflare Workers, serves the static files and adds `/api/status`, a summary of the public Uptime Kuma page for the live status indicator. Hosted anywhere else, the page works the same, just without live status. Fonts are self-hosted under the SIL Open Font License (`fonts/LICENSE-*.txt`).
+
 # LittleLink
 The DIY self-hosted LinkTree alternative. LittleLink has more than 100 branded button styles you can easily use, with more regularly added by our community in this repo and in [LittleLink Extended](https://github.com/sethcottle/littlelink-extended).
 

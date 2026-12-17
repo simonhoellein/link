@@ -1,0 +1,7 @@
+# Browser and CSS terms that contain "key" but are not secrets
+allowed_patterns:
+  - 'event\.(key|ctrlKey|metaKey|altKey)'
+  - '"keydown"'
+  - '@keyframes'
+  - 'aria-keyshortcuts'
+  - 'Object\.keys'
