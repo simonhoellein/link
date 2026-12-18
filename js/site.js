@@ -14,6 +14,7 @@
     spotify: "https://open.spotify.com/user/simonhoellein",
     strava: "https://www.strava.com/athletes/simonhoellein",
     inlay: "https://github.com/simonhoellein/inlay",
+    plated: "https://github.com/simonhoellein/plated",
     docker: "https://hub.docker.com/u/simonhoellein",
     grok: "https://grok-debugger.shoellein.de",
     time: "https://time.shoellein.de",
@@ -189,39 +190,42 @@
     $("#status-text").textContent = "status page";
   });
 
-  /* Latest Inlay release from GitHub
+  /* Latest releases of the featured apps from GitHub
   ---------------------------------------------------------------- */
-  // Unauthenticated GitHub API calls are limited to 60 per hour per IP, so the result is cached for an hour
-  const RELEASE_URL = "https://api.github.com/repos/simonhoellein/inlay/releases/latest";
-  const RELEASE_STORAGE_ITEM = "inlay-release";
+  // Unauthenticated GitHub API calls are limited to 60 per hour per IP, so each result is cached for an hour
   const RELEASE_TTL = 60 * 60 * 1000;
   const NEW_FOR = 30 * 24 * 60 * 60 * 1000;
-  let inlayRelease = null;
 
-  async function fetchRelease() {
+  async function fetchRelease(repo) {
+    const storageItem = `${repo}-release`;
     try {
-      const cached = JSON.parse(localStorage.getItem(RELEASE_STORAGE_ITEM));
+      const cached = JSON.parse(localStorage.getItem(storageItem));
       if (cached && Date.now() - cached.fetchedAt < RELEASE_TTL) return cached;
     } catch {}
-    const response = await fetch(RELEASE_URL, { headers: { accept: "application/vnd.github+json" } });
+    const url = `https://api.github.com/repos/simonhoellein/${repo}/releases/latest`;
+    const response = await fetch(url, { headers: { accept: "application/vnd.github+json" } });
     if (!response.ok) throw new Error(`github ${response.status}`);
     const { tag_name: tag, published_at: publishedAt } = await response.json();
     if (typeof tag !== "string" || !tag) throw new Error("no tag");
     const release = { tag, publishedAt, fetchedAt: Date.now() };
-    try { localStorage.setItem(RELEASE_STORAGE_ITEM, JSON.stringify(release)); } catch {}
+    try { localStorage.setItem(storageItem, JSON.stringify(release)); } catch {}
     return release;
   }
 
-  fetchRelease().then((release) => {
-    inlayRelease = release;
-    const version = $("#inlay-version");
-    version.textContent = release.tag;
-    version.hidden = false;
-    const published = Date.parse(release.publishedAt);
-    $("#inlay-new").hidden = !(Date.now() - published < NEW_FOR);
-  }).catch(() => {
-    // Offline or rate limited: the card simply shows no version
-  });
+  // Expects the badges #<repo>-version and #<repo>-new on the page
+  function showRelease(repo) {
+    fetchRelease(repo).then((release) => {
+      const version = $(`#${repo}-version`);
+      version.textContent = release.tag;
+      version.hidden = false;
+      const published = Date.parse(release.publishedAt);
+      $(`#${repo}-new`).hidden = !(Date.now() - published < NEW_FOR);
+    }).catch(() => {
+      // Offline, rate limited or not released yet: the card simply shows no version
+    });
+  }
+
+  ["inlay", "plated"].forEach(showRelease);
 
   /* Live clock on the Time card
   ---------------------------------------------------------------- */
@@ -339,7 +343,7 @@
     },
     ls() {
       const names = Object.keys(LINKS);
-      print(...names.flatMap((name) => [[name, name === "inlay" ? "t-accent" : "t-cyan"], "  "]));
+      print(...names.flatMap((name) => [[name, name === "inlay" || name === "plated" ? "t-accent" : "t-cyan"], "  "]));
     },
     open(args) {
       if (!args[0]) return print(["usage: open <name>. try ", "t-dim"], ["ls", "t-ok"]);
@@ -528,6 +532,7 @@
     coffee: () => { toast("☕ brewing… error 418: I'm a teapot"); confetti(["☕"], 16); },
     docker: () => { toast("🐳 docker compose up -d"); confetti(["🐳", "📦"], 24); },
     inlay: () => { toast("💿 now printing your J-card…"); confetti(["💿", "📼"], 24); },
+    plated: () => { toast("🍽️ plating your recipe card…"); confetti(["🥄", "🍰", "🥗"], 24); },
     party: toggleParty,
   };
   let konamiProgress = [];

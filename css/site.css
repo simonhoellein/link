@@ -724,6 +724,102 @@ kbd {
 
 @keyframes disc-spin { to { rotate:1turn; } }
 
+/* Featured: plated
+–––––––––––––––––––––––––––––––––––––––––––––––––– */
+.feature + .feature { margin-top:var(--space-3); }
+
+.feature--plated {
+  --brand:#3dd6b0;
+  border-color:rgb(61 214 176 / 0.35);
+}
+
+.feature--plated .badge--new { background:#3dd6b0; color:#06201a; }
+
+.plated-art {
+  position:relative;
+  flex-shrink:0;
+  width:6.5rem;
+  height:4.5rem;
+}
+
+.plated-card,
+.plated-whisk {
+  position:absolute;
+  filter:drop-shadow(4px 4px 6px rgb(0 0 0 / 0.4));
+}
+
+.plated-card {
+  top:0;
+  left:0.35rem;
+  width:3.15rem;
+  height:4.5rem;
+  rotate:-8deg;
+  transition:rotate var(--duration-slow) var(--ease-spring);
+}
+
+.plated-whisk {
+  top:0.05rem;
+  left:2.4rem;
+  width:1.75rem;
+  height:4.4rem;
+  rotate:30deg;
+  transform-origin:50% 92%;
+  transition:translate 0.6s var(--ease-spring);
+}
+
+.plated-wordmark { width:auto; height:1.75rem; }
+
+/* Four wire loops at 0°, 58°, 90° and 122° around the handle. Seen from the front a loop
+   is as wide as cos(angle), so at rest they match the icon: outer loop, inner loop, centre wire.
+   Strokes don't scale, so a loop squeezed to zero width still shows as a line.
+   --turn is the fraction of a full spin each loop is ahead, so any --spin duration keeps them apart. */
+.plated-wires {
+  --spin:1.9s;
+}
+
+.plated-wires path {
+  --rest:1;
+  --turn:0;
+  stroke-width:2.1px;
+  vector-effect:non-scaling-stroke;
+  transform:scaleX(var(--rest));
+  transform-box:fill-box;
+  transform-origin:center;
+  animation-delay:calc(var(--spin) * var(--turn) * -1);
+}
+
+.plated-wires path:nth-child(2) { --rest:0.53; --turn:0.1611; }
+.plated-wires path:nth-child(3) { --rest:0; --turn:0.25; }
+.plated-wires path:nth-child(4) { --rest:-0.53; --turn:0.3389; }
+
+@keyframes wire-spin {
+  0%, 100% { transform:scaleX(1); }
+  8.333% { transform:scaleX(0.866); }
+  16.667% { transform:scaleX(0.5); }
+  25% { transform:scaleX(0); }
+  33.333% { transform:scaleX(-0.5); }
+  41.667% { transform:scaleX(-0.866); }
+  50% { transform:scaleX(-1); }
+  58.333% { transform:scaleX(-0.866); }
+  66.667% { transform:scaleX(-0.5); }
+  75% { transform:scaleX(0); }
+  83.333% { transform:scaleX(0.5); }
+  91.667% { transform:scaleX(0.866); }
+}
+
+/* Tilt and position run a quarter turn apart, so the whisk head traces a small ellipse.
+   Uses transform, which stacks on the translate/rotate properties of the slide-out. */
+@keyframes whisk-stir {
+  0%, 100% { transform:translate(0,0.08rem) rotate(0deg); }
+  12.5% { transform:translate(0.07rem,0.057rem) rotate(4.2deg); }
+  25% { transform:translate(0.1rem,0) rotate(6deg); }
+  37.5% { transform:translate(0.07rem,-0.057rem) rotate(4.2deg); }
+  50% { transform:translate(0,-0.08rem) rotate(0deg); }
+  62.5% { transform:translate(-0.07rem,-0.057rem) rotate(-4.2deg); }
+  75% { transform:translate(-0.1rem,0) rotate(-6deg); }
+  87.5% { transform:translate(-0.07rem,0.057rem) rotate(-4.2deg); }
+}
+
 /* Very small screens
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
 @media (max-width:23.5rem) {
@@ -790,12 +886,26 @@ kbd {
 
   .feature:hover .inlay-sleeve { rotate:-5deg; }
 
+  .feature--plated:hover {
+    box-shadow:0 0 0 3px rgb(61 214 176 / 0.18),0 18px 40px -18px rgb(18 163 131 / 0.55);
+  }
+
+  .feature:hover .plated-whisk {
+    translate:1rem -0.1rem;
+    animation:whisk-stir 1.1s linear infinite;
+  }
+
+  .feature:hover .plated-wires path { animation-name:wire-spin; animation-duration:var(--spin); animation-timing-function:linear; animation-iteration-count:infinite; }
+
+  .feature:hover .plated-card { rotate:-10deg; }
+
   .avatar:hover { transform:rotate(-6deg) scale(1.04); }
 
   .footer a:hover { color:var(--color-text); }
 }
 
 .feature:focus-visible .inlay-disc { translate:2rem 0; }
+.feature:focus-visible .plated-whisk { translate:1rem -0.1rem; }
 
 /* Footer
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
